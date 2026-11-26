@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ApDP · Máster de Profesorado</title>
+<meta name="theme-color" content="#6e1d36">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ApDP Máster">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE: formal, sereno; un cuaderno de preparación de examen para una persona adulta que cursa un máster.
+   IDEA: el acta académica — cada unidad es una fila del acta que se va calificando a medida que se domina.
+   PICTURE: en inicio, el acta de 10 unidades con barras de dominio (test) y de fichas (desarrollo).
+   COLOUR and TYPE: blanco, vino académico #6e1d36 dominante, pizarra como apoyo y verde azulado para aciertos; Archivo + Atkinson Hyperlegible.
+   LAYOUT: una columna de hasta 900px; pestañas Inicio · Temario · Test · Fichas · Simulacro. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141012);--panel:light-dark(#f7f4f5,#1d171a);--soft:light-dark(#efe8eb,#2a2125);--line:light-dark(#dccfd4,#3b2f34);
+  --ink:light-dark(#1d1619,#f1eaed);--muted:light-dark(#62555a,#b6a8ad);
+  --wine:light-dark(#6e1d36,#e58ba6);--wine-soft:light-dark(#f4e3e9,#3a1c26);--slate:light-dark(#3a4a5c,#a9bccf);
+  --ok:light-dark(#11685f,#6fd1c2);--ok-soft:light-dark(#dcf1ee,#12342f);--bad:light-dark(#b3261e,#ff8a80);--bad-soft:light-dark(#fbe1de,#3d1c1a);
+  --gold:light-dark(#9a6b12,#e2b65c);--gold-soft:light-dark(#f6ecd6,#3a2e14);
+  --display:"Archivo",system-ui,sans-serif;--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6vw,2.9rem)}h2{font-size:clamp(1.3rem,4vw,1.7rem)}h3{font-size:1.12rem}h4{font-size:1rem;color:var(--wine);margin-top:.6em}
+p{margin:0}.muted{color:var(--muted)}.small{font-size:.88rem}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--wine);padding-bottom:12px}
+.kicker{font-size:.9rem;color:var(--wine);font-weight:700}
+.sub{color:var(--muted);font-size:.95rem;margin-top:4px}
+nav{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:5px;flex-wrap:wrap}
+@media(min-width:700px){nav{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5}}
+nav button{flex:1 1 90px;min-height:44px;border:0;background:transparent;border-radius:10px;font-family:var(--display);font-weight:700}
+nav button[aria-selected=true]{background:var(--wine);color:light-dark(#fff,#1d0b11)}
+.btn{min-height:44px;padding:9px 18px;border-radius:12px;border:2px solid var(--wine);background:var(--wine);color:light-dark(#fff,#1d0b11);font-family:var(--display);font-weight:700;font-size:1rem}
+.btn.ghost{background:transparent;color:var(--wine)}
+.btn.warn{border-color:var(--bad);background:transparent;color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:14px}
+/* acta */
+.acta{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.acta .ar{display:grid;grid-template-columns:2.2em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;width:100%;text-align:left}
+.acta .ar:last-child{border-bottom:0}
+.acta .ar:hover{background:var(--panel)}
+.acta .n{font-family:var(--display);font-weight:800;color:var(--wine);font-size:1.15rem;text-align:center}
+.acta .t b{display:block;font-family:var(--display);font-size:.98rem;line-height:1.2}
+.meter{display:block;height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:var(--wine);transition:width .8s ease}
+.meter.f i{background:var(--gold)}
+.acta .pc{text-align:right;font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--muted);line-height:1.35}
+.acta .pc b{font-family:var(--display);font-size:1.15rem;color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:7px;border-radius:9px;margin-right:6px;background:var(--wine);vertical-align:middle}
+.legend span.f::before{background:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:clamp(1.25rem,4.4vw,1.7rem);font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:.78rem}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.acta .ar{grid-template-columns:1.8em minmax(0,1fr) 5.6em;gap:8px;padding:10px}}
+.exam-box{border-left:4px solid var(--wine);background:var(--wine-soft);border-radius:0 12px 12px 0;padding:12px 16px}
+.exam-box ul{margin:.4em 0 0;padding-left:1.2em}
+/* chips y filtros */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-size:.9rem;text-align:left}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:light-dark(#fff,#1d0b11)}
+.chip small{opacity:.75}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.92rem}
+select,textarea{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:9px;font-size:16px;min-height:44px}
+textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+/* lección */
+.lesson{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.lesson ul,.ans ul,.ans ol{margin:.3em 0;padding-left:1.25em}.lesson li,.ans li{margin:.25em 0}
+.lesson b,.ans b{color:var(--wine)}
+.lesson table,.ans table{border-collapse:collapse;width:100%;font-size:.93rem;margin:.3em 0}
+.lesson th,.lesson td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.lesson th{background:var(--soft)}
+.tip{border:1.5px dashed var(--gold);background:var(--gold-soft);border-radius:12px;padding:9px 13px;font-size:.94rem}
+.tip b{color:var(--gold)!important}
+.tag{align-self:flex-start;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--wine-soft);color:var(--wine)}
+.tag.src{background:var(--soft);color:var(--slate)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+/* test */
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--wine);width:0;transition:width .3s}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;color:var(--muted)}
+.prompt{font-family:var(--display);font-weight:700;font-size:clamp(1.08rem,3.6vw,1.35rem);line-height:1.35}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;align-items:start;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px;line-height:1.4}
+.choice .l{font-family:var(--display);font-weight:800;color:var(--wine)}
+.choice:hover:not(:disabled){border-color:var(--wine)}
+.choice:disabled{cursor:default}
+.choice.sel{border-color:var(--wine);background:var(--wine-soft)}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{padding:12px 14px;border-radius:12px;border:1.5px solid}
+.fb.ok{background:var(--ok-soft);border-color:var(--ok)}.fb.ko{background:var(--bad-soft);border-color:var(--bad)}
+.fb p{margin-top:4px}
+.grid20{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.grid20 button{min-height:34px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:.85rem;font-variant-numeric:tabular-nums;padding:0}
+.grid20 button.done{background:var(--wine-soft);border-color:var(--wine)}
+.grid20 button.cur{outline:2px solid var(--gold)}
+.timer{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,11vw,4.2rem);line-height:1}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.parts div{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.parts b{font-family:var(--display);font-size:1.4rem}
+.review{display:flex;flex-direction:column;gap:8px}
+.review div{border-left:4px solid var(--bad);background:var(--bad-soft);padding:8px 12px;border-radius:0 10px 10px 0;font-size:.93rem}
+/* fichas */
+.flash{border:2px solid var(--wine);border-radius:16px;background:var(--bg);min-height:220px;padding:clamp(18px,4vw,28px);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.flash .front{font-family:var(--display);font-weight:700;font-size:clamp(1.15rem,3.8vw,1.45rem);line-height:1.3;text-align:center}
+.flash.back{justify-content:flex-start;border-color:var(--gold)}
+.flash .back-q{font-family:var(--display);font-weight:700;color:var(--muted);font-size:.95rem;border-bottom:1px solid var(--line);padding-bottom:8px}
+.ans{overflow-wrap:anywhere}
+.ans p{margin:.4em 0}
+.pick{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);text-align:left;width:100%}
+.pick[aria-pressed=true]{border-color:var(--wine);background:var(--wine-soft)}
+.pick .box{flex:none;width:22px;height:22px;border:2px solid var(--wine);border-radius:6px;margin-top:2px;display:grid;place-items:center;font-weight:800;color:var(--wine)}
+.rub{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.rub button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:700}
+.rub button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#1d1406)}
+.rubtxt{font-size:.85rem;color:var(--muted)}
+.speak{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--slate);background:transparent;color:var(--slate);font-weight:700;font-size:.9rem}
+.speak[aria-pressed=true]{background:var(--slate);color:var(--bg)}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.92rem;z-index:9;max-width:90vw}
+.note{font-size:.85rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:600px){body{font-size:16px}.card .card{padding:12px;border-radius:12px}.card .flash{padding:14px}.rub{grid-template-columns:repeat(3,minmax(0,1fr))}.grid20{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="kicker">Máster en Formación del Profesorado · Módulo genérico</p>
+      <h1>Aprendizaje y Desarrollo de la Personalidad</h1>
+      <p class="sub">Temario, test tipo examen, fichas de desarrollo y simulacros · Manual 2025-26</p>
+    </div>
+  </header>
+  <nav role="tablist" aria-label="Secciones">
+    <button role="tab" data-v="inicio">Inicio</button>
+    <button role="tab" data-v="temario">Temario</button>
+    <button role="tab" data-v="test">Test</button>
+    <button role="tab" data-v="fichas">Fichas</button>
+    <button role="tab" data-v="simulacro">Simulacro</button>
+  </nav>
+  <main id="view"><p class="muted">Cargando…</p></main>
+  <p class="note" id="syncNote"></p>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+{
+const KEY='apdp-master-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L='abc';
+const SRC={Examen:'Examen',AA1:'AA1 · EQUIPAR',Manual:'Autocomprobación del manual',Nueva:'Del temario'};
+let D=null,QS=[],FS=[],U={},P={q:{},f:{},ex:[],ts:0},dbRef=null,saving=false,dirty=false,tts=null;
+const view=$('#view');
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uname=n=>n===0?'Cursos anteriores':'Unidad '+n;
+/* ---------- progreso ---------- */
+function loadLocal(){try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&p.q)P=Object.assign({q:{},f:{},ex:[],ts:0},p)}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function merge(a,b){const o={q:Object.assign({},a.q),f:Object.assign({},a.f),ex:[...(a.ex||[])],ts:Math.max(a.ts||0,b.ts||0)};
+  for(const[k,v]of Object.entries(b.q||{})){const c=o.q[k];if(!c||(v[3]||0)>(c[3]||0))o.q[k]=v}
+  for(const[k,v]of Object.entries(b.f||{})){const c=o.f[k];if(!c||(v[1]||0)>(c[1]||0))o.f[k]=v}
+  const seen=new Set(o.ex.map(e=>e.t));for(const e of(b.ex||[]))if(!seen.has(e.t))o.ex.push(e);
+  o.ex.sort((x,y)=>x.t-y.t);o.ex=o.ex.slice(-40);return o}
+function save(){P.ts=Date.now();saveLocal();dirty=true;pushDb()}
+async function pushDb(){if(!dbRef||saving||!dirty)return;saving=true;dirty=false;
+  try{await dbRef.set({p:JSON.stringify(P)})}catch(e){dbRef=null;setSync(false)}
+  saving=false;if(dirty)setTimeout(pushDb,1500)}
+function setSync(c){$('#syncNote').textContent='Tu progreso se guarda solo en este dispositivo. Haz de vez en cuando «Exportar progreso» en Inicio y guarda el código como copia de seguridad.'}
+function rec(id,ok){const r=P.q[id]||[0,0,0,0];if(ok){r[0]++;r[2]=1}else{r[1]++;r[2]=0}r[3]=Date.now();P.q[id]=r}
+function qstate(id){const r=P.q[id];if(!r)return'new';if(r[2]===1&&r[0]>=2)return'mastered';return r[2]===1?'ok':'bad'}
+function ustats(u){const qs=QS.filter(q=>q.u===u),fs=FS.filter(f=>f.u===u);let m=0,bad=0,seen=0;for(const q of qs){const s=qstate(q.id);if(s!=='new')seen++;if(s==='mastered')m++;if(s==='bad')bad++}
+  const fk=fs.filter(f=>P.f[f.id]&&P.f[f.id][0]===1).length;
+  return{n:qs.length,m,bad,seen,pc:qs.length?Math.round(100*m/qs.length):0,fn:fs.length,fk,fpc:fs.length?Math.round(100*fk/fs.length):0}}
+/* ---------- voz ---------- */
+let speakingBtn=null;
+function plain(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('li').forEach(li=>li.append('. '));d.querySelectorAll('th,td').forEach(c=>c.append('. '));return d.textContent.replace(/\s+/g,' ').replace(/\.\s*\./g,'.').trim()}
+function chunks(t){const out=[];let cur='';for(const s of t.split(/(?<=[.:;])\s+/)){if((cur+' '+s).length>900){if(cur)out.push(cur);cur=s}else cur=cur?cur+' '+s:s}if(cur)out.push(cur);return out}
+function stopVoice(){try{if(tts)tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(speakingBtn){speakingBtn.setAttribute('aria-pressed','false');speakingBtn.textContent='▶ Escuchar'}speakingBtn=null}
+async function speak(btn,text){
+  if(speakingBtn===btn){stopVoice();return}
+  stopVoice();speakingBtn=btn;btn.setAttribute('aria-pressed','true');btn.textContent='■ Detener';
+  const parts=chunks(text);
+  const done=()=>{if(speakingBtn===btn){btn.setAttribute('aria-pressed','false');btn.textContent='▶ Escuchar';speakingBtn=null}};
+  if(tts){try{await tts.speak(parts.map(p=>({text:p,language:'es'})));done();return}catch(e){if(speakingBtn!==btn)return;if(e&&e.code==='viewer_stopped'){done();return}}}
+  if('speechSynthesis' in window){const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));const sc=v=>(/natural|online|google|neural|premium|enhanced/i.test(v.name)?10:0)+(/es[-_]ES/i.test(v.lang)?3:0);vs.sort((a,b)=>sc(b)-sc(a));
+    parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='es-ES';if(vs[0])u.voice=vs[0];if(i===parts.length-1){u.onend=done;u.onerror=done}speechSynthesis.speak(u)})}
+  else{toast('Este navegador no puede leer en voz alta');done()}
+}
+const speakBtn=id=>`<button class="speak" data-say="${id}" aria-pressed="false">▶ Escuchar</button>`;
+/* ---------- navegación ---------- */
+const TABS=['inicio','temario','test','fichas','simulacro'];
+let curU=1;
+function go(v){if(location.hash==='#'+v)route();else location.hash=v}
+function route(){const h=location.hash.slice(1);const v=TABS.includes(h)?h:'inicio';stopVoice();if(v!=='simulacro')clearInterval(exTick);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));window.scrollTo(0,0);
+  ({inicio:home,temario:temario,test:testSetup,fichas:fichas,simulacro:simulacro})[v]()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='simulacro'&&EX&&EX.stage!=='end'&&location.hash==='#simulacro')return;go(b.dataset.v)});
+/* ---------- inicio ---------- */
+function home(){
+  const units=D.units.filter(u=>u.n>0);
+  let ans=0,ok=0;for(const r of Object.values(P.q)){ans+=r[0]+r[1];ok+=r[0]}
+  const mast=QS.filter(q=>qstate(q.id)==='mastered').length,fk=Object.values(P.f).filter(v=>v[0]===1).length;
+  const best=(P.ex||[]).length?Math.max(...P.ex.map(e=>e.n)):null;
+  view.innerHTML=`<div class="wrap">
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2>Acta de estudio</h2><span class="small muted">Pulsa una unidad para estudiarla</span></div>
+    <div class="acta">${units.map(u=>{const s=ustats(u.n);return`<button class="ar" data-u="${u.n}"><span class="n">${u.n}</span><span class="t"><b>${esc(u.t)}</b><span class="meter"><i data-w="${s.pc}"></i></span><span class="meter f"><i data-w="${s.fpc}"></i></span></span><span class="pc"><b>${s.pc}%</b><br>${s.fk}/${s.fn} fichas</span></button>`}).join('')}</div>
+    <div class="legend"><span>Preguntas test dominadas (dos aciertos seguidos)</span><span class="f">Fichas de desarrollo que te sabes</span></div>
+  </section>
+  <div class="stats">
+    <div class="stat"><b>${mast}</b><small>de ${QS.length} test dominadas</small></div>
+    <div class="stat"><b>${fk}</b><small>de ${FS.length} fichas sabidas</small></div>
+    <div class="stat"><b>${ans?Math.round(100*ok/ans):0}%</b><small>aciertos en test</small></div>
+    <div class="stat"><b>${best==null?'—':best.toFixed(1).replace('.',',')}</b><small>mejor simulacro</small></div>
+  </div>
+  <section class="card">
+    <h3>Cómo es el examen final</h3>
+    <div class="exam-box"><p>Se puntúa sobre 10 y tiene dos partes; no hace falta aprobar cada parte por separado, pero el examen debe llegar a 5.</p>
+    <ul><li><b>Prueba objetiva (5 puntos):</b> 20 preguntas tipo test con tres opciones (a, b y c).</li><li><b>Preguntas de desarrollo (5 puntos):</b> se plantean 3 y se eligen 2, de 2,5 puntos cada una.</li></ul></div>
+    <div class="row"><button class="btn" data-go="simulacro">Hacer un simulacro</button><button class="btn ghost" data-go="test">Practicar test</button><button class="btn ghost" data-go="fichas">Repasar fichas</button></div>
+  </section>
+  <section class="card">
+    <h3>Tu progreso</h3>
+    <p class="small muted">Copia el código para guardarlo o pasarlo a otro dispositivo (por ejemplo, de la web a la app instalada en el móvil).</p>
+    <div class="row"><button class="btn ghost" id="exp">Exportar progreso</button><button class="btn ghost" id="imp">Importar progreso</button><button class="btn warn" id="rst">Borrar progreso</button></div>
+    <div id="io" hidden><textarea id="ioText" aria-label="Código de progreso"></textarea><div class="row" style="margin-top:8px" id="ioBtns"></div></div>
+  </section>
+  <p class="small muted">Material: presentaciones de las unidades 1-8, manual <i>Desarrollo, personalidad y aprendizaje en la adolescencia</i> (2025-26), AA1 y actividades de repaso del Aula UDIMA. Las preguntas marcadas como «Examen» conservan la clave oficial de las revisiones; las marcadas «Del temario» se han redactado a partir del material. Ante cualquier duda, manda el manual.</p>
+  </div>`;
+  requestAnimationFrame(()=>view.querySelectorAll('.meter i').forEach(f=>f.style.width=f.dataset.w+'%'));
+  view.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{curU=+b.dataset.u;go('temario')});
+  view.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const io=$('#io'),ta=$('#ioText'),bt=$('#ioBtns');
+  $('#exp').onclick=()=>{io.hidden=false;ta.hidden=false;ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(P))));ta.readOnly=true;bt.innerHTML='<button class="btn" id="cp">Copiar código</button>';$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Código copiado')}catch(e){ta.select();toast('Selecciona y copia el texto')}}};
+  $('#imp').onclick=()=>{io.hidden=false;ta.hidden=false;ta.readOnly=false;ta.value='';ta.placeholder='Pega aquí el código exportado';bt.innerHTML='<button class="btn" id="mg">Añadir a mi progreso</button><button class="btn ghost" id="rp">Sustituir mi progreso</button>';
+    const read=()=>{try{const p=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!p||typeof p.q!=='object')throw 0;return p}catch(e){toast('El código no es válido');return null}};
+    $('#mg').onclick=()=>{const p=read();if(p){P=merge(P,p);save();toast('Progreso importado');home()}};
+    $('#rp').onclick=()=>{const p=read();if(p){P=Object.assign({q:{},f:{},ex:[]},p);save();toast('Progreso sustituido');home()}}};
+  $('#rst').onclick=()=>{io.hidden=false;ta.hidden=true;bt.innerHTML='<span class="small">¿Seguro? Se borrará todo tu progreso.</span><button class="btn warn" id="ok2">Sí, borrar</button><button class="btn ghost" id="no2">Cancelar</button>';
+    $('#ok2').onclick=()=>{P={q:{},f:{},ex:[],ts:Date.now()};save();toast('Progreso borrado');home()};$('#no2').onclick=()=>{io.hidden=true}};
+}
+/* ---------- temario ---------- */
+function unitChips(sel,multi){return D.units.map(u=>`<button class="chip" data-c="${u.n}" aria-pressed="${multi?sel.has(u.n):sel===u.n}">${u.n?u.n+'. ':''}${esc(u.t)}</button>`).join('')}
+function temario(){
+  const u=U[curU];const s=ustats(curU);
+  view.innerHTML=`<div class="wrap"><section class="card">
+    <div class="chips" id="uc">${unitChips(curU)}</div></section>
+    <section class="card"><div class="tags"><span class="tag">${esc(uname(u.n))}</span><span class="tag src">${esc(u.c)}</span></div>
+    <div class="row" style="justify-content:space-between"><h2>${esc(u.t)}</h2>${speakBtn('lesson')}</div>
+    <div class="lesson" id="lesson">${u.h}</div>
+    <p class="small muted">${s.n} preguntas tipo test · ${s.fn} fichas de desarrollo</p>
+    <div class="row"><button class="btn" id="pt">Practicar test de esta unidad</button>${s.fn?'<button class="btn ghost" id="pf">Fichas de esta unidad</button>':''}</div>
+    <div class="row"><button class="btn ghost" id="prev" ${curU===1?'disabled':''}>← Anterior</button><button class="btn ghost" id="next" ${curU===0?'disabled':''}>Siguiente →</button></div></section></div>`;
+  view.querySelectorAll('#uc .chip').forEach(c=>c.onclick=()=>{curU=+c.dataset.c;temario()});
+  view.querySelector('[data-say]').onclick=e=>speak(e.currentTarget,u.t+'. '+plain(u.h));
+  $('#pt').onclick=()=>{tsel=new Set([curU]);go('test')};
+  if($('#pf'))$('#pf').onclick=()=>{fsel=new Set([curU]);fdeck=null;go('fichas')};
+  $('#prev').onclick=()=>{curU=curU===0?10:curU-1;temario()};
+  $('#next').onclick=()=>{curU=curU===10?0:curU+1;temario()};
+}
+/* ---------- test ---------- */
+let tsel=null,tsrc='all';
+const noShuffle=q=>q.o.some(o=>/ambas|ninguna|otras dos|anteriores/i.test(o));
+function orderOf(q){return noShuffle(q)?[0,1,2]:shuffle([0,1,2])}
+function pool(mode){return QS.filter(q=>tsel.has(q.u)&&(tsrc==='all'||(tsrc==='exam'?(q.s==='Examen'||q.s==='AA1'):tsrc==='man'?q.s==='Manual':q.s==='Nueva'))&&(mode==='bad'?qstate(q.id)==='bad':mode==='new'?qstate(q.id)==='new':true))}
+function testSetup(){
+  if(!tsel)tsel=new Set(D.units.filter(u=>u.n>0).map(u=>u.n));
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Práctica de test</h2>
+   <p class="muted small">Corrección inmediata con explicación. Las que falles vuelven a salir más adelante.</p>
+   <div><p class="small" style="font-weight:700;margin-bottom:6px">Unidades</p><div class="chips" id="uc">${unitChips(tsel,true)}</div>
+   <div class="row" style="margin-top:8px"><button class="chip" id="all">Todas las unidades 1-10</button><button class="chip" id="none">Ninguna</button></div></div>
+   <div class="row" style="align-items:flex-end">
+    <label class="f">Origen<select id="src"><option value="all">Todas</option><option value="exam">Solo exámenes y AA1</option><option value="man">Solo autocomprobación del manual</option><option value="new">Solo del temario</option></select></label>
+    <label class="f">Modo<select id="mode"><option value="smart">Repaso inteligente (falladas y nuevas primero)</option><option value="bad">Solo las que he fallado</option><option value="new">Solo las que no he visto</option><option value="all">Todas</option></select></label>
+    <label class="f">Preguntas<select id="cnt"><option>10</option><option selected>20</option><option value="999">Todas</option></select></label></div>
+   <div class="row"><button class="btn" id="go">Empezar</button><span class="small muted" id="avail"></span></div></section></div>`;
+  $('#src').value=tsrc;
+  const upd=()=>{tsrc=$('#src').value;const n=pool($('#mode').value).length;$('#avail').textContent=n?`${n} disponibles`:'No hay preguntas con esta selección';$('#go').disabled=!n};
+  view.querySelectorAll('#uc .chip').forEach(c=>c.onclick=()=>{const n=+c.dataset.c;tsel.has(n)?tsel.delete(n):tsel.add(n);c.setAttribute('aria-pressed',tsel.has(n));upd()});
+  $('#all').onclick=()=>{tsel=new Set([1,2,3,4,5,6,7,8,9,10]);testSetup()};$('#none').onclick=()=>{tsel=new Set();testSetup()};
+  $('#src').onchange=upd;$('#mode').onchange=upd;upd();
+  $('#go').onclick=()=>{const m=$('#mode').value;let qs=shuffle(pool(m));if(m==='smart'){const w={bad:0,new:1,ok:2,mastered:3};qs.sort((a,b)=>w[qstate(a.id)]-w[qstate(b.id)])}runPractice(qs.slice(0,+$('#cnt').value))};
+}
+function runPractice(qs){
+  let i=0,ok=0,done=0;const wrong=[];
+  function show(){
+    const q=qs[i],ord=orderOf(q);
+    view.innerHTML=`<div class="wrap"><section class="card">
+      <div class="qhead"><span>Pregunta ${i+1} de ${qs.length}</span><span>${ok} aciertos</span></div>
+      <div class="bar"><i style="width:${100*i/qs.length}%"></i></div>
+      <div class="tags"><span class="tag">${esc(uname(q.u))}</span><span class="tag src">${esc(SRC[q.s])}</span></div>
+      <p class="prompt">${esc(q.q)}</p>
+      <div class="choices">${ord.map((k,j)=>`<button class="choice" data-k="${k}"><span class="l">${L[j]})</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>
+      <div id="fb" role="status" aria-live="polite"></div>
+      <div class="row"><button class="btn" id="nx" hidden>${i+1<qs.length?'Siguiente':'Ver resultado'}</button><button class="btn ghost" id="qt">Terminar</button></div></section></div>`;
+    const cs=[...view.querySelectorAll('.choice')];
+    cs.forEach(c=>c.onclick=()=>{const k=+c.dataset.k,good=k===q.a;rec(q.id,good);save();done++;if(good)ok++;else{wrong.push(q);if(qs.length-i>4)qs.splice(i+4,0,q)}
+      cs.forEach(x=>{x.disabled=true;if(+x.dataset.k===q.a)x.classList.add('right');else if(x===c)x.classList.add('wrong')});
+      const letter=L[ord.indexOf(q.a)];
+      $('#fb').innerHTML=`<div class="fb ${good?'ok':'ko'}"><b>${good?'Correcto.':'No es correcta.'}</b>${good?'':` La respuesta es la <b>${letter})</b>.`}<p>${esc(q.e)}</p></div>`;
+      $('#nx').hidden=false;$('#nx').focus()});
+    $('#nx').onclick=()=>{i++;i<qs.length?show():finish()};
+    $('#qt').onclick=finish;
+  }
+  function finish(){const n=done;const uniq=[...new Map(wrong.map(q=>[q.id,q])).values()];
+    view.innerHTML=`<div class="wrap"><section class="card"><h2>Fin de la práctica</h2><p class="big">${ok} / ${n}</p><p class="muted">aciertos</p>
+    ${uniq.length?`<h3>Para repasar</h3><div class="review">${uniq.map(q=>`<div><b>${esc(q.q)}</b><br>✓ ${esc(q.o[q.a])}<br><span class="muted">${esc(q.e)}</span></div>`).join('')}</div>`:'<p>Sin fallos.</p>'}
+    <div class="row"><button class="btn" id="again">Seguir practicando</button><button class="btn ghost" id="hm">Inicio</button></div></section></div>`;
+    $('#again').onclick=testSetup;$('#hm').onclick=()=>go('inicio');window.scrollTo(0,0)}
+  show();
+}
+document.addEventListener('keydown',e=>{if(e.target.matches('textarea,select,input'))return;const k='123abc'.indexOf(e.key.toLowerCase());if(k>=0){const c=document.querySelectorAll('.choice')[k%3];if(c&&!c.disabled)c.click()}});
+/* ---------- fichas ---------- */
+let fsel=null,fdeck=null,fonly='all';
+function fichas(){
+  if(!fsel)fsel=new Set([1,2,3,4,5,6,7,8,9,10]);
+  const pool=FS.filter(f=>fsel.has(f.u)&&(fonly==='all'||!(P.f[f.id]&&P.f[f.id][0]===1)));
+  if(!fdeck||!fdeck.length||fdeck.some(f=>!pool.includes(f)))fdeck=shuffle(pool);
+  const known=FS.filter(f=>fsel.has(f.u)&&P.f[f.id]&&P.f[f.id][0]===1).length,tot=FS.filter(f=>fsel.has(f.u)).length;
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Fichas de desarrollo</h2>
+   <p class="small muted">Lee la pregunta, prepara mentalmente (o en papel) un esquema de respuesta y da la vuelta a la ficha para comparar con la respuesta modelo.</p>
+   <div class="chips" id="uc">${D.units.filter(u=>u.n>0).map(u=>`<button class="chip" data-c="${u.n}" aria-pressed="${fsel.has(u.n)}">${u.n}</button>`).join('')}</div>
+   <div class="row"><label class="f">Mostrar<select id="fo"><option value="all">Todas las fichas</option><option value="pend">Solo las que no me sé</option></select></label><span class="small muted">Te sabes ${known} de ${tot}</span></div></section>
+   <section id="card"></section></div>`;
+  $('#fo').value=fonly;$('#fo').onchange=()=>{fonly=$('#fo').value;fdeck=null;fichas()};
+  view.querySelectorAll('#uc .chip').forEach(c=>c.onclick=()=>{const n=+c.dataset.c;fsel.has(n)?fsel.delete(n):fsel.add(n);fdeck=null;fichas()});
+  drawCard();
+}
+function drawCard(){
+  const box=$('#card');
+  if(!fdeck.length){box.innerHTML=`<div class="card"><p>${fonly==='pend'?'Te sabes todas las fichas de esta selección.':'Selecciona al menos una unidad.'}</p></div>`;return}
+  const f=fdeck[0];
+  box.innerHTML=`<div class="flash"><span class="tag">${esc(uname(f.u))} · ${esc(U[f.u].t)}</span><p class="front">${esc(f.q)}</p></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="flip">Dar la vuelta</button><button class="btn ghost" id="skip">Pasar</button></div>`;
+  $('#flip').onclick=()=>{
+    box.innerHTML=`<div class="flash back"><div class="row" style="justify-content:space-between"><span class="tag">${esc(uname(f.u))}</span>${speakBtn('f')}</div><p class="back-q">${esc(f.q)}</p><div class="ans">${f.h}</div></div>
+     <div class="row" style="margin-top:12px"><button class="btn" id="yes">Me la sé</button><button class="btn ghost" id="no">Repasar más tarde</button></div>`;
+    box.querySelector('[data-say]').onclick=e=>speak(e.currentTarget,plain(f.h));
+    $('#yes').onclick=()=>{stopVoice();P.f[f.id]=[1,Date.now()];save();fdeck.shift();fichas()};
+    $('#no').onclick=()=>{stopVoice();P.f[f.id]=[0,Date.now()];save();const c=fdeck.shift();fdeck.splice(Math.min(3,fdeck.length),0,c);fichas()};
+    $('#yes').focus()};
+  $('#skip').onclick=()=>{const c=fdeck.shift();fdeck.push(c);drawCard()};
+}
+/* ---------- simulacro ---------- */
+let EX=null,exTick=null;
+const RUB=[[0,'En blanco o sin relación con lo preguntado.'],[0.5,'Ideas sueltas, imprecisas.'],[1,'Algunos conceptos clave, sin estructura.'],[1.5,'Conceptos principales correctos, faltan desarrollo o ejemplos.'],[2,'Completa y organizada; falta algún matiz o la conclusión.'],[2.5,'Completa, precisa, con autores, ejemplo y conclusión.']];
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('es-ES',{maximumFractionDigits:2});
+function simulacro(){
+  if(EX&&EX.stage!=='end'){EX.stage==='test'?exTest():exDev();return}
+  const hist=(P.ex||[]).slice(-5).reverse();
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Simulacro de examen</h2>
+   <div class="exam-box"><ul><li><b>Parte 1 · Prueba objetiva (5 puntos):</b> 20 preguntas tipo test (a, b, c), dos de cada unidad. Cada acierto vale 0,25 y no se corrige hasta el final.</li><li><b>Parte 2 · Desarrollo (5 puntos):</b> se plantean 3 preguntas y eliges 2. Prepara la respuesta en papel o mentalmente; después compárala con la respuesta modelo y puntúate de 0 a 2,5 con la rúbrica.</li></ul></div>
+   <label class="row small"><input type="checkbox" id="old"> Incluir preguntas de cursos anteriores en la parte de test</label>
+   <div class="row"><button class="btn" id="go">Empezar simulacro</button></div>
+   ${hist.length?`<div><h3 style="margin-bottom:6px">Últimos simulacros</h3><ul class="small">${hist.map(e=>`<li>${new Date(e.t).toLocaleDateString('es-ES')} · nota <b>${fmt(e.n)}</b> (test ${fmt(e.tp)} + desarrollo ${fmt(e.dp)})</li>`).join('')}</ul></div>`:''}</section></div>`;
+  $('#go').onclick=()=>{
+    const old=$('#old').checked;let qs=[];
+    for(let u=1;u<=10;u++)qs.push(...shuffle(QS.filter(q=>q.u===u)).slice(0,2));
+    if(old){const o=shuffle(QS.filter(q=>q.u===0)).slice(0,3);qs=shuffle(qs).slice(0,20-o.length).concat(o)}
+    const us=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,3);
+    EX={stage:'test',qs:shuffle(qs).map(q=>({q,ord:orderOf(q),ans:null})),i:0,t0:Date.now(),dev:us.map(u=>({f:shuffle(FS.filter(f=>f.u===u))[0],chosen:false,score:null,open:false}))};
+    exTest()};
+}
+function startTick(){clearInterval(exTick);const t=()=>{const e=$('#tm');if(!e||!EX){clearInterval(exTick);return}const s=Math.floor((Date.now()-EX.t0)/1000);e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};exTick=setInterval(t,1000);t()}
+function exTest(){
+  const it=EX.qs[EX.i],q=it.q,answered=EX.qs.filter(x=>x.ans!=null).length;
+  view.innerHTML=`<div class="wrap"><section class="card">
+    <div class="qhead"><span>Parte 1 · Pregunta ${EX.i+1} de 20 · ${answered} respondidas</span><span class="timer">⏱ <span id="tm"></span></span></div>
+    <div class="grid20">${EX.qs.map((x,k)=>`<button data-j="${k}" class="${x.ans!=null?'done':''} ${k===EX.i?'cur':''}" aria-label="Ir a la pregunta ${k+1}">${k+1}</button>`).join('')}</div>
+    <p class="prompt">${esc(q.q)}</p>
+    <div class="choices">${it.ord.map((k,j)=>`<button class="choice ${it.ans===k?'sel':''}" data-k="${k}"><span class="l">${L[j]})</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>
+    <div class="row"><button class="btn ghost" id="pv" ${EX.i===0?'disabled':''}>← Anterior</button><button class="btn" id="nx">${EX.i<19?'Siguiente →':'Ir a desarrollo'}</button><button class="btn ghost" id="end">Pasar a desarrollo</button></div>
+    <p class="small muted" id="warn"></p></section></div>`;
+  startTick();
+  view.querySelectorAll('.choice').forEach(c=>c.onclick=()=>{it.ans=+c.dataset.k;view.querySelectorAll('.choice').forEach(x=>x.classList.toggle('sel',x===c));view.querySelector(`.grid20 [data-j="${EX.i}"]`).classList.add('done')});
+  view.querySelectorAll('.grid20 button').forEach(b=>b.onclick=()=>{EX.i=+b.dataset.j;exTest()});
+  $('#pv').onclick=()=>{EX.i--;exTest()};
+  const toDev=()=>{const left=EX.qs.filter(x=>x.ans==null).length;if(left&&!EX.warned){EX.warned=true;$('#warn').textContent=`Te quedan ${left} preguntas sin responder (en el examen no restan). Pulsa de nuevo para continuar.`;return}EX.stage='dev';exDev()};
+  $('#nx').onclick=()=>{if(EX.i<19){EX.i++;exTest()}else toDev()};$('#end').onclick=toDev;
+}
+function exDev(){
+  const ch=EX.dev.filter(d=>d.chosen);
+  view.innerHTML=`<div class="wrap"><section class="card">
+    <div class="qhead"><span>Parte 2 · Preguntas de desarrollo</span><span class="timer">⏱ <span id="tm"></span></span></div>
+    <p>Elige <b>2 de las 3</b> preguntas (2,5 puntos cada una).</p>
+    <div class="choices">${EX.dev.map((d,k)=>`<button class="pick" data-k="${k}" aria-pressed="${d.chosen}"><span class="box">${d.chosen?'✓':''}</span><span><span class="small muted">${esc(uname(d.f.u))}</span><br><b>${esc(d.f.q)}</b></span></button>`).join('')}</div>
+    <div id="devs"></div>
+    <div class="row"><button class="btn ghost" id="back">← Volver al test</button><button class="btn" id="fin" ${ch.length===2&&ch.every(d=>d.score!=null)?'':'disabled'}>Terminar y ver nota</button></div>
+    <p class="small muted">${ch.length<2?'Selecciona dos preguntas.':ch.every(d=>d.score!=null)?'Ya puedes terminar.':'Para cada pregunta elegida: prepara tu respuesta, muestra la respuesta modelo y puntúate.'}</p></section></div>`;
+  startTick();
+  view.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const d=EX.dev[+b.dataset.k];if(!d.chosen&&ch.length>=2){toast('Solo puedes elegir 2. Desmarca otra antes.');return}d.chosen=!d.chosen;if(!d.chosen){d.score=null;d.open=false}exDev()});
+  $('#devs').innerHTML=ch.map(d=>{const k=EX.dev.indexOf(d);return`<div class="card" style="margin-top:12px"><h3>${esc(d.f.q)}</h3>
+    ${d.open?`<div class="flash back"><div class="row" style="justify-content:space-between"><span class="tag">Respuesta modelo</span>${speakBtn('d'+k)}</div><div class="ans">${d.f.h}</div></div>
+    <p style="font-weight:700">Tu puntuación (compara con la respuesta modelo):</p><div class="rub">${RUB.map(([v])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${d.score===v}">${fmt(v)}</button>`).join('')}</div>
+    <p class="rubtxt">${d.score!=null?esc(RUB.find(r=>r[0]===d.score)[1]):RUB.map(r=>fmt(r[0])+': '+esc(r[1])).join(' · ')}</p>`
+    :`<p class="small muted">Cuando tengas tu esquema, muestra la respuesta modelo.</p><div class="row"><button class="btn ghost" data-open="${k}">Mostrar respuesta modelo</button></div>`}</div>`}).join('');
+  view.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{EX.dev[+b.dataset.open].open=true;exDev()});
+  view.querySelectorAll('.rub button').forEach(b=>b.onclick=()=>{EX.dev[+b.dataset.k].score=+b.dataset.v;exDev()});
+  view.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b,plain(EX.dev[+b.dataset.say.slice(1)].f.h)));
+  $('#back').onclick=()=>{EX.stage='test';exTest()};
+  $('#fin').onclick=exEnd;
+}
+function exEnd(){
+  clearInterval(exTick);stopVoice();
+  let ok=0;const wrong=[];EX.qs.forEach(x=>{const g=x.ans===x.q.a;rec(x.q.id,g);if(g)ok++;else wrong.push(x)});
+  const tp=ok*0.25,dp=EX.dev.filter(d=>d.chosen).reduce((s,d)=>s+d.score,0),n=tp+dp;
+  const mins=Math.round((Date.now()-EX.t0)/60000);
+  P.ex=(P.ex||[]).concat({t:Date.now(),ok,tp,dp,n});save();
+  EX.stage='end';
+  const msg=n>=9?'Sobresaliente: estás preparada para el examen.':n>=7?'Notable: repasa los fallos y las fichas que te cuesten.':n>=5?'Aprobado: refuerza las unidades donde has fallado.':'Todavía no llega al 5: vuelve al temario de las unidades con fallos y repite el simulacro.';
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Resultado del simulacro</h2>
+   <p class="big" style="color:${n>=5?'var(--ok)':'var(--bad)'}">${fmt(n)}</p><p class="muted">sobre 10 · ${mins} min · ${esc(msg)}</p>
+   <div class="parts"><div><span class="small muted">Prueba objetiva</span><br><b>${fmt(tp)}</b> / 5<br><span class="small">${ok} de 20 aciertos</span></div><div><span class="small muted">Desarrollo (autoevaluado)</span><br><b>${fmt(dp)}</b> / 5</div></div>
+   ${wrong.length?`<h3>Corrección del test</h3><div class="review">${wrong.map(x=>`<div><b>${esc(x.q.q)}</b><br>${x.ans!=null?`✗ ${esc(x.q.o[x.ans])}<br>`:'<i>Sin responder</i><br>'}✓ ${esc(x.q.o[x.q.a])}<br><span class="muted">${esc(uname(x.q.u))} · ${esc(x.q.e)}</span></div>`).join('')}</div>`:'<p>Test sin fallos.</p>'}
+   <div class="row"><button class="btn" id="again">Otro simulacro</button><button class="btn ghost" id="hm">Inicio</button></div></section></div>`;
+  $('#again').onclick=()=>{EX=null;simulacro()};$('#hm').onclick=()=>{EX=null;go('inicio')};window.scrollTo(0,0);
+}
+/* ---------- arranque ---------- */
+loadLocal();setSync(false);
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;QS=d.questions;FS=d.fichas;d.units.forEach(u=>U[u.n]=u);if(!location.hash)history.replaceState(null,'','#inicio');route()}).catch(()=>{view.innerHTML='<p>No se pudo cargar el contenido. Vuelve a abrir la página.</p>'});
+addEventListener('hashchange',route);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
